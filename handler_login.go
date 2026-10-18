@@ -3,7 +3,6 @@ package main
 import (
 	"encoding/json"
 	"net/http"
-	"time"
 
 	"github.com/bootdotdev/learn-http-servers/internal/auth"
 )
@@ -40,20 +39,17 @@ func (cfg *apiConfig) handlerLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	expirationTime := time.Hour
-	if params.ExpiresIn > 0 && params.ExpiresIn < 3600 {
-		expirationTime = time.Duration(params.ExpiresIn) * time.Second
-	}
-
 	accessToken, err := auth.MakeJWT(
 		user.ID,
 		cfg.jwtSecret,
-		expirationTime,
 	)
 	if err != nil {
 		respondWithError(w, http.StatusInternalServerError, "Couldn't create access JWT", err)
 		return
 	}
+
+	refreshToken := auth.MakeRefreshToken()
+	// fmt.Printf("refreshToken: %v\n", refreshToken)
 
 	respondWithJSON(w, http.StatusOK, response{
 		User: User{
@@ -62,6 +58,7 @@ func (cfg *apiConfig) handlerLogin(w http.ResponseWriter, r *http.Request) {
 			CreatedAt: user.CreatedAt,
 			UpdatedAt: user.UpdatedAt,
 		},
-		Token: accessToken,
+		Token:        accessToken,
+		RefreshToken: refreshToken,
 	})
 }

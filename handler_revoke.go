@@ -7,23 +7,17 @@ import (
 )
 
 func (cfg *apiConfig) handlerRevoke(w http.ResponseWriter, r *http.Request) {
-	type response struct {
-		Message string `json:"message"`
-	}
-
-	token, err := auth.GetBearerToken(r.Header)
+	refreshToken, err := auth.GetBearerToken(r.Header)
 	if err != nil {
-		respondWithError(w, http.StatusUnauthorized, "Error reading Header", err)
+		respondWithError(w, http.StatusBadRequest, "Couldn't find token", err)
 		return
 	}
 
-	err = cfg.db.RevokeToken(r.Context(), token)
+	err = cfg.db.RevokeToken(r.Context(), refreshToken)
 	if err != nil {
-		respondWithError(w, http.StatusUnauthorized, "Error revoking token", err)
+		respondWithError(w, http.StatusInternalServerError, "Couldn't revoke session", err)
 		return
 	}
 
-	respondWithJSON(w, http.StatusNoContent, response{Message: "refresh token revoked"})
-
-	return
+	w.WriteHeader(http.StatusNoContent)
 }

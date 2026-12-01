@@ -24,7 +24,7 @@ func (cfg *apiConfig) handlerRefresh(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if rt.ExpiresAt.Before(time.Now()) || rt.RevokedAt.Before(time.Now()) {
+	if rt.ExpiresAt.Before(time.Now()) || rt.RevokedAt.Time.Before(time.Now()) {
 		respondWithError(w, http.StatusUnauthorized, "Expired or Revoked tokken", err)
 		return
 	}

@@ -5,7 +5,7 @@ CREATE TABLE refresh_tokens (
   updated_at TIMESTAMP NOT NULL,
   user_id uuid REFERENCES users(id) ON DELETE CASCADE NOT NULL,
   expires_at TIMESTAMP NOT NULL,
-  revoked_at TIMESTAMP NOT NULL
+  revoked_at TIMESTAMP
 );
 
 -- +goose Down

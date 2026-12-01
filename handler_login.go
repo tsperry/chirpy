@@ -5,6 +5,7 @@ import (
 	"net/http"
 
 	"github.com/bootdotdev/learn-http-servers/internal/auth"
+	"github.com/bootdotdev/learn-http-servers/internal/database"
 )
 
 func (cfg *apiConfig) handlerLogin(w http.ResponseWriter, r *http.Request) {
@@ -49,6 +50,15 @@ func (cfg *apiConfig) handlerLogin(w http.ResponseWriter, r *http.Request) {
 	}
 
 	refreshToken := auth.MakeRefreshToken()
+	token, err := cfg.db.CreateToken(r.Context(), database.CreateTokenParams{
+		Token:  refreshToken,
+		UserID: user.ID,
+	})
+	if err != nil {
+		respondWithError(w, http.StatusInternalServerError, "Couldn't create token", err)
+		return
+	}
+
 	// fmt.Printf("refreshToken: %v\n", refreshToken)
 
 	respondWithJSON(w, http.StatusOK, response{
@@ -59,6 +69,6 @@ func (cfg *apiConfig) handlerLogin(w http.ResponseWriter, r *http.Request) {
 			UpdatedAt: user.UpdatedAt,
 		},
 		Token:        accessToken,
-		RefreshToken: refreshToken,
+		RefreshToken: token.Token,
 	})
 }

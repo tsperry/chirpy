@@ -1,5 +1,7 @@
 # chirpy
 
+boot.dev -  Learn HTTP Servers in Go Course
+
 ```
 # use this to take down the db from ./sql/schema/
 goose postgres "postgres://tom:@localhost:5432/chirpy" down

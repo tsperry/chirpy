@@ -2,6 +2,7 @@ package main
 
 import (
 	"net/http"
+	"sort"
 
 	"github.com/google/uuid"
 )
@@ -30,9 +31,10 @@ func (cfg *apiConfig) handlerChirpsGet(w http.ResponseWriter, r *http.Request) {
 }
 
 func (cfg *apiConfig) handlerChirpsRetrieve(w http.ResponseWriter, r *http.Request) {
+	sortChirps := r.URL.Query().Get("sort")
+
 	authorID := r.URL.Query().Get("author_id")
 	if authorID != "" {
-
 		userID, err := uuid.Parse(authorID)
 		if err != nil {
 			respondWithError(w, http.StatusBadRequest, "Invalid user ID", err)
@@ -52,6 +54,12 @@ func (cfg *apiConfig) handlerChirpsRetrieve(w http.ResponseWriter, r *http.Reque
 				UpdatedAt: dbChirp.UpdatedAt,
 				UserID:    dbChirp.UserID,
 				Body:      dbChirp.Body,
+			})
+		}
+
+		if sortChirps == "desc" {
+			sort.Slice(chirps, func(i, j int) bool {
+				return chirps[i].CreatedAt.After(chirps[j].CreatedAt)
 			})
 		}
 
@@ -76,5 +84,10 @@ func (cfg *apiConfig) handlerChirpsRetrieve(w http.ResponseWriter, r *http.Reque
 		})
 	}
 
+	if sortChirps == "desc" {
+		sort.Slice(chirps, func(i, j int) bool {
+			return chirps[i].CreatedAt.After(chirps[j].CreatedAt)
+		})
+	}
 	respondWithJSON(w, http.StatusOK, chirps)
 }
